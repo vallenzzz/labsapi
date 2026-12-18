@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD API Example</title>
+    <script>
+        function fetchItems() {
+            fetch('http://localhost/crud_example/api.php')
+                .then(response => response.json())
+                .then(data => {
+                    const itemsList = document.getElementById('itemsList');
+                    itemsList.innerHTML = '';
+                    data.forEach(item => {
+                        const listItem = document.createElement('li');
+                        listItem.textContent = `ID: ${item.id}, Name: ${item.name}, Quantity: ${item.quantity}`;
+                        itemsList.appendChild(listItem);
+                    });
+                });
+        }
+
+        function createItem() {
+            const name = document.getElementById('name').value;
+            const quantity = document.getElementById('quantity').value;
+
+            fetch('http://localhost/crud_example/api.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, quantity })
+            })
+                .then(response => response.json())
+                .then(() => fetchItems());
+        }
+
+        function updateItem() {
+            const id = document.getElementById('itemId').value;
+            const name = document.getElementById('name').value;
+            const quantity = document.getElementById('quantity').value;
+
+            fetch('http://localhost/crud_example/api.php', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ id, name, quantity })
+            })
+                .then(response => response.json())
+                .then(() => fetchItems());
+        }
+
+        function deleteItem() {
+            const id = document.getElementById('itemId').value;
+
+            fetch('http://localhost/crud_example/api.php', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ id })
+            })
+                .then(response => response.json())
+                .then(() => fetchItems());
+        }
+    </script>
+</head>
+<body onload="fetchItems()">
+    <h1>CRUD API Example</h1>
+    <input type="text" id="name" placeholder="Name">
+    <input type="number" id="quantity" placeholder="Quantity">
+    <input type="text" id="itemId" placeholder="Item ID (for Update/Delete)">
+    <button onclick="createItem()">Create Item</button>
+    <button onclick="updateItem()">Update Item</button>
+    <button onclick="deleteItem()">Delete Item</button>
+    <ul id="itemsList"></ul>
+</body>
+</html>
